@@ -179,3 +179,9 @@ class TestRevokeManagerAccessView(ManagerAccessTestMixin, TestCase):
         self.target.refresh_from_db()
         self.assertFalse(self.target.is_staff)
         self.assertFalse(self.target.is_superuser)
+
+    def test_refuses_to_revoke_the_service_account(self):
+        res = self.post(credentials=(SERVICE_USERNAME, SERVICE_PASSWORD), body={'email': SERVICE_EMAIL})
+        self.assertEqual(res.status_code, 400)
+        self.service_account.refresh_from_db()
+        self.assertTrue(self.service_account.is_staff)
